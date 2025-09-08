@@ -8,13 +8,13 @@ on:
       - "core-samples/**"
       - "core-tutorials/**"
       - "!core-samples/.metrics/**"
-  workflow_dispatch:
+  workflow_dispatch: null
 concurrency:
   group: "sample-metrics-${{ github.event.pull_request.number || github.ref }}"
   cancel-in-progress: true
 jobs:
   context:
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     outputs:
       skip_zip: ${{ steps.push-zip.outputs.skip }}
       skip_metrics: ${{ steps.push-metrics.outputs.skip }}
@@ -80,7 +80,7 @@ jobs:
           echo "samples=$samples" >> $GITHUB_OUTPUT
 
   analyze-core-samples:
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     needs: [context]
     strategy:
       matrix:
@@ -118,9 +118,10 @@ jobs:
           path: .github/scripts/analysis-${{ matrix.samples }}.txt
 
   push-metrics-and-zips:
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     needs: [analyze-core-samples, context]
-    if: always() && (needs.context.outputs.skip_zip == 'false' || needs.context.outputs.skip_metrics == 'false')
+    if: always() && (needs.context.outputs.skip_zip == 'false' || 
+      needs.context.outputs.skip_metrics == 'false')
     steps:
       - uses: actions/checkout@v4
         with:
@@ -183,7 +184,7 @@ jobs:
           git push origin ${{ github.head_ref }}
 
   errors:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [push-metrics-and-zips]
     if: needs.push-metrics-or-zips.result == 'failure' && failure()
     steps:
